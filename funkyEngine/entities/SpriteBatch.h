@@ -88,6 +88,8 @@ namespace FunkyEngine {
 
             // Add to batch
             void draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA );
+            void draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA, float angle );
+            void draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA, const glm::vec2& dir );
 
             // Render and actually draw
             void renderBatch();

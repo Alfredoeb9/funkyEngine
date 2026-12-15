@@ -26,10 +26,11 @@ FunkyEngine::Glyph::Glyph(const glm::vec4& destRect, const glm::vec4& uvRect, GL
     topRight.setUV(uvRect.x + uvRect.z, uvRect.y + uvRect.w);
 }
 
+// Glyph with an angle (so only do the math when we need it ex: agents, players not like builidngs or hard tiles)
 FunkyEngine::Glyph::Glyph(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint Texture, float Depth, const FunkyEngine::Vertex::ColorRGBA& color, float angle) :
     texture(Texture),
     depth(Depth) {
-
+                    // x direction: z = width | y direction: w = height
     glm::vec2 halfDims(destRect.z / 2.0f, destRect.w / 2.0f);
 
     // Get points centered at origin
@@ -63,6 +64,7 @@ FunkyEngine::Glyph::Glyph(const glm::vec4& destRect, const glm::vec4& uvRect, GL
 
 glm::vec2 FunkyEngine::Glyph::rotatePoint(const glm::vec2& pos, float angle) {
     glm::vec2 newv;
+    // Trig Rotation formula
     newv.x = pos.x * cos(angle) - pos.y * sin(angle);
     newv.y = pos.x * sin(angle) + pos.y * cos(angle);
     return newv;
@@ -126,6 +128,23 @@ void FunkyEngine::SpriteBatch::end() {
 void FunkyEngine::SpriteBatch::draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA ) {
     _glyphs.emplace_back(destRect, uvRect, texture, depth, colorRGBA);
     _glyphPointers.push_back(&_glyphs.back());                              // Safe ONLY because of reserve()
+}
+
+void FunkyEngine::SpriteBatch::draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA, float angle ) {
+    _glyphs.emplace_back(destRect, uvRect, texture, depth, colorRGBA, angle);
+    _glyphPointers.push_back(&_glyphs.back());
+}
+void FunkyEngine::SpriteBatch::draw(const glm::vec4& destRect, const glm::vec4& uvRect, GLuint texture, float depth, const Vertex::ColorRGBA& colorRGBA, const glm::vec2& dir ) {
+    // The default x rotation to the right|_ 
+    const glm::vec2 right(1.0f, 0.0f);
+    float angle = acos(glm::dot(right, dir));
+
+    if (dir.y < 0.0f) {
+        angle = -angle;
+    }
+
+    _glyphs.emplace_back(destRect, uvRect, texture, depth, colorRGBA, angle);
+    _glyphPointers.push_back(&_glyphs.back());
 }
 
 // Loop through all batches render and actually draw
